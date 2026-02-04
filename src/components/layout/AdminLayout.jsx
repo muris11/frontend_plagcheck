@@ -1,4 +1,5 @@
-import { CreditCard, Database, LayoutDashboard, LogOut, Menu, Settings, User, X, Wallet } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ChevronRight, CreditCard, Database, LayoutDashboard, LogOut, Menu, Settings, User, Wallet, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -49,48 +50,64 @@ function AdminLayout() {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-slate-50 font-sans text-slate-900">
       {/* Mobile Header */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-white border-b border-gray-200 flex items-center px-4 z-40">
+      <div className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-white/80 backdrop-blur-md border-b border-gray-200 flex items-center px-4 z-40">
         <button 
           onClick={() => setSidebarOpen(true)} 
           className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
         >
           <Menu size={24} />
         </button>
-        <div className="ml-3 font-bold text-primary text-lg">PlagCheck Admin</div>
+        <div className="ml-3 font-bold text-gray-900 text-lg flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white">
+                <LayoutDashboard size={18} />
+            </div>
+            PlagCheck Admin
+        </div>
       </div>
 
       {/* Sidebar Overlay (Mobile) */}
-      {sidebarOpen && (
-        <div 
-          className="lg:hidden fixed inset-0 bg-black/50 z-40"
-          onClick={() => setSidebarOpen(false)} 
-        />
-      )}
+      <AnimatePresence>
+        {sidebarOpen && (
+            <motion.div 
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="lg:hidden fixed inset-0 bg-black/50 z-40 backdrop-blur-sm"
+            onClick={() => setSidebarOpen(false)} 
+            />
+        )}
+      </AnimatePresence>
 
       {/* Sidebar */}
       <aside className={`
-        fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white border-r border-gray-200
+        fixed lg:static inset-y-0 left-0 z-50 w-72 bg-slate-900 text-white
         transform transition-transform duration-300 ease-in-out
         ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
-        flex flex-col
+        flex flex-col shadow-2xl
       `}>
+        {/* Background Visuals */}
+        <div className="absolute top-0 right-0 p-20 bg-indigo-500/10 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none" />
+        <div className="absolute bottom-0 left-0 p-20 bg-blue-500/10 rounded-full blur-3xl -ml-10 -mb-10 pointer-events-none" />
+
         {/* Sidebar Header */}
-        <div className="h-16 flex items-center justify-between px-6 border-b border-gray-100">
-          <Link to="/" className="font-bold text-xl text-primary">
-            PlagCheck
+        <div className="h-20 flex items-center px-6 border-b border-indigo-500/10 relative z-10">
+          <Link to="/" className="flex items-center gap-3 font-black text-xl tracking-tight">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+                <Settings size={22} />
+            </div>
+            <span>PlagCheck <span className="text-indigo-400">Admin</span></span>
           </Link>
           <button 
             onClick={() => setSidebarOpen(false)} 
-            className="lg:hidden p-1 text-gray-500 hover:text-gray-700"
+            className="lg:hidden ml-auto p-1 text-gray-400 hover:text-white"
           >
             <X size={20} />
           </button>
         </div>
 
         {/* Sidebar Navigation */}
-        <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+        <nav className="flex-1 p-4 space-y-2 overflow-y-auto relative z-10 py-6">
+          <div className="px-4 text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Main Menu</div>
           {menuItems.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.path);
@@ -99,47 +116,50 @@ function AdminLayout() {
                 key={item.path}
                 to={item.path}
                 className={`
-                  flex items-center gap-3 px-4 py-3 rounded-lg font-medium text-sm transition-all
+                  group flex items-center gap-3 px-4 py-3.5 rounded-xl font-medium text-sm transition-all relative overflow-hidden
                   ${active 
-                    ? 'bg-primary text-white' 
-                    : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'}
+                    ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20' 
+                    : 'text-slate-400 hover:text-white hover:bg-white/5'}
                 `}
                 onClick={() => setSidebarOpen(false)}
               >
-                <Icon size={20} />
+                <Icon size={20} className={`transition-colors ${active ? 'text-white' : 'text-slate-500 group-hover:text-indigo-400'}`} />
                 <span>{item.label}</span>
+                {active && <ChevronRight size={16} className="ml-auto opacity-50" />}
               </Link>
             );
           })}
         </nav>
 
         {/* Sidebar Footer */}
-        <div className="p-4 border-t border-gray-100">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-semibold">
+        <div className="p-4 border-t border-indigo-500/10 relative z-10 bg-slate-900/50 backdrop-blur-sm">
+          <div className="bg-white/5 p-4 rounded-xl border border-white/5">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 rounded-full bg-indigo-500 flex items-center justify-center text-white font-bold ring-2 ring-indigo-400/30">
                 {user?.name?.charAt(0).toUpperCase() || <User size={18} />}
               </div>
-              <div>
-                <div className="text-sm font-semibold text-gray-900">{user?.name || 'Admin'}</div>
-                <div className="text-xs text-gray-500">Administrator</div>
+              <div className="overflow-hidden">
+                <div className="text-sm font-bold text-white truncate">{user?.name || 'Admin'}</div>
+                <div className="text-xs text-indigo-300">Super Administrator</div>
               </div>
             </div>
             <button 
               onClick={handleLogout} 
-              className="p-2 text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-              title="Keluar"
+              className="w-full flex items-center justify-center gap-2 p-2 text-xs font-bold text-red-300 hover:text-red-200 hover:bg-red-500/20 rounded-lg transition-colors"
             >
-              <LogOut size={20} />
+              <LogOut size={14} /> Keluar Aplikasi
             </button>
           </div>
         </div>
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 lg:ml-0 mt-16 lg:mt-0">
-        <div className="p-6 lg:p-8">
-          <Outlet />
+      <main className="flex-1 lg:ml-0 mt-16 lg:mt-0 relative overflow-x-hidden">
+        {/* Top Gradient Accent */}
+        <div className="absolute top-0 left-0 w-full h-64 bg-slate-100 -z-10" />
+        
+        <div className="p-4 md:p-8 lg:p-10 max-w-7xl mx-auto">
+            <Outlet />
         </div>
       </main>
     </div>

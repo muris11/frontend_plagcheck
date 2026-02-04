@@ -170,7 +170,7 @@ export const adminApi = {
   },
   
   getRecentActivity: async (limit = 5) => {
-    const { data } = await api.get('/admin/activity', { params: { limit } });
+    const { data } = await api.get('/admin/recent-activity', { params: { limit } });
     return data;
   },
   
@@ -247,7 +247,7 @@ export const adminApi = {
   },
   
   updateUser: async (userId, updates) => {
-    const { data } = await api.patch(`/admin/users/${userId}`, updates);
+    const { data } = await api.put(`/admin/users/${userId}`, updates);
     return data;
   },
   
@@ -257,7 +257,7 @@ export const adminApi = {
   },
   
   assignUserPlan: async (userId, planId) => {
-    const { data } = await api.post(`/admin/users/${userId}/plan`, { plan_id: planId });
+    const { data } = await api.put(`/admin/users/${userId}/plan`, { plan_id: planId });
     return data;
   },
   
@@ -268,7 +268,7 @@ export const adminApi = {
   },
   
   reviewPayment: async (paymentId, status, note = null) => {
-    const { data } = await api.post(`/admin/payments/${paymentId}/review`, { status, note });
+    const { data } = await api.put(`/admin/payments/${paymentId}`, { status, note });
     return data;
   },
 };

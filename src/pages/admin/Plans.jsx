@@ -1,4 +1,5 @@
-import { Edit, Plus, Trash2 } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Box, Check, Edit, Plus, Trash2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import api from '../../services/api';
 
@@ -47,15 +48,7 @@ function AdminPlans() {
         ? featuresValue.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
         : [];
       const featuresJson = featuresList.length > 0 ? JSON.stringify(featuresList) : null;
-      if (featuresJson && featuresJson.length > 1000) {
-        alert('Fitur terlalu panjang. Maks 1000 karakter.');
-        return;
-      }
-      const descriptionValue = (formData.description || '').trim();
-      if (descriptionValue.length > 255) {
-        alert('Deskripsi terlalu panjang. Maks 255 karakter.');
-        return;
-      }
+      
       const payload = {
         ...formData,
         price: Number(formData.price) || 0,
@@ -63,7 +56,7 @@ function AdminPlans() {
         monthly_checks: Number(formData.monthly_checks) || 0,
         duration_months: Number(formData.duration_months) || 1,
         sort_order: Number(formData.sort_order) || 0,
-        description: descriptionValue || null,
+        description: (formData.description || '').trim() || null,
         features: featuresJson
       };
 
@@ -136,114 +129,186 @@ function AdminPlans() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center py-20">
-        <div className="w-8 h-8 border-4 border-gray-200 border-t-blue-500 rounded-full animate-spin"></div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="bg-white rounded-xl border border-gray-200 p-8 text-center">
-        <p className="text-red-500 mb-4">{error}</p>
-        <button onClick={() => { setLoading(true); fetchPlans(); }} className="px-6 py-2.5 bg-blue-500 text-white rounded-lg">
-          Coba Lagi
-        </button>
+      <div className="flex justify-center items-center py-20 h-96">
+        <div className="w-12 h-12 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin"></div>
       </div>
     );
   }
 
   return (
-    <div>
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Paket Langganan</h1>
-        <button onClick={handleCreate} className="flex items-center gap-2 px-4 py-2.5 bg-blue-500 text-white rounded-lg font-medium hover:bg-blue-600">
-          <Plus size={18} /> Tambah Paket
+    <div className="space-y-6">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+            <h1 className="text-3xl font-black text-slate-900 tracking-tight">Paket Langganan</h1>
+            <p className="text-slate-500 mt-1">Atur harga dan fitur membership</p>
+        </div>
+        <button
+          onClick={handleCreate}
+          className="flex items-center gap-2 px-5 py-3 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-600/20 hover:translate-y-px"
+        >
+          <Plus size={20} /> Tambah Paket
         </button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {plans.map((plan) => (
-          <div key={plan.id} className="bg-white rounded-xl border border-gray-200 p-6">
-            <div className="flex justify-between items-start mb-4">
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900">{plan.name}</h3>
-                <p className="text-2xl font-bold text-blue-600">Rp {plan.price?.toLocaleString('id-ID')}</p>
-              </div>
-              <span className={`px-2 py-1 text-xs font-medium rounded-full ${plan.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
-                {plan.is_active ? 'Aktif' : 'Nonaktif'}
-              </span>
-            </div>
-            <div className="text-sm text-gray-600 space-y-1 mb-4">
-              <p>{plan.max_words_per_check?.toLocaleString()} kata/cek</p>
-              <p>{plan.monthly_checks?.toLocaleString()} cek/bulan</p>
-            </div>
-            <div className="flex gap-2">
-              <button onClick={() => handleEdit(plan)} className="flex-1 flex items-center justify-center gap-2 py-2 border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50">
-                <Edit size={16} /> Edit
-              </button>
-              <button
-                onClick={() => handleDelete(plan.id)}
-                className="p-2 border border-gray-200 rounded-lg text-gray-400 hover:text-red-500 hover:border-red-200"
-              >
-                <Trash2 size={16} />
-              </button>
+          <div key={plan.id} className={`bg-white rounded-3xl border transition-all duration-300 overflow-hidden flex flex-col ${plan.is_active ? 'border-slate-100 shadow-xl shadow-slate-200/50 hover:shadow-2xl hover:shadow-indigo-500/10' : 'border-slate-100 opacity-75'}`}>
+            <div className={`h-2 w-full ${plan.is_active ? 'bg-indigo-500' : 'bg-slate-300'}`} />
+            
+            <div className="p-6 flex-1 flex flex-col">
+                <div className="flex justify-between items-start mb-4">
+                    <div className="p-3 bg-indigo-50 rounded-2xl text-indigo-600 mb-2 inline-block">
+                        <Box size={24} />
+                    </div>
+                    <span className={`px-3 py-1 text-xs font-bold rounded-full uppercase tracking-wide border ${plan.is_active ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-slate-100 text-slate-500 border-slate-200'}`}>
+                        {plan.is_active ? 'Aktif' : 'Nonaktif'}
+                    </span>
+                </div>
+
+                <h3 className="text-xl font-black text-slate-900 mb-1">{plan.name}</h3>
+                <p className="text-sm text-slate-500 mb-4 h-10 line-clamp-2">{plan.description || 'Tidak ada deskripsi'}</p>
+                
+                <div className="mb-6">
+                    <span className="text-3xl font-black text-indigo-600">
+                        {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(plan.price)}
+                    </span>
+                    <span className="text-slate-400 font-bold text-sm"> / {plan.duration_months} bln</span>
+                </div>
+
+                <div className="space-y-3 mb-6 flex-1">
+                    <div className="flex items-center gap-3 text-sm font-medium text-slate-600">
+                        <Check size={16} className="text-indigo-500" />
+                        <span>{plan.max_words_per_check?.toLocaleString()} kata/cek</span>
+                    </div>
+                    <div className="flex items-center gap-3 text-sm font-medium text-slate-600">
+                        <Check size={16} className="text-indigo-500" />
+                        <span>{plan.monthly_checks?.toLocaleString()} cek/bulan</span>
+                    </div>
+                    {plan.can_export_pdf && (
+                        <div className="flex items-center gap-3 text-sm font-medium text-slate-600">
+                            <Check size={16} className="text-indigo-500" />
+                            <span>Export Laporan PDF</span>
+                        </div>
+                    )}
+                </div>
+
+                <div className="pt-6 border-t border-slate-100 grid grid-cols-2 gap-3">
+                     <button 
+                        onClick={() => handleEdit(plan)} 
+                        className="flex items-center justify-center gap-2 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold hover:bg-slate-50 transition-colors"
+                    >
+                        <Edit size={16} /> Edit
+                    </button>
+                    <button
+                        onClick={() => handleDelete(plan.id)}
+                        className="flex items-center justify-center gap-2 py-2.5 rounded-xl border border-red-100 text-red-500 font-bold hover:bg-red-50 hover:border-red-200 transition-colors"
+                    >
+                        <Trash2 size={16} /> Hapus
+                    </button>
+                </div>
             </div>
           </div>
         ))}
       </div>
 
-      {showModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-gray-100">
-              <h2 className="text-xl font-semibold">{editingPlan ? 'Edit Paket' : 'Tambah Paket Baru'}</h2>
+      {/* Modal */}
+      <AnimatePresence>
+        {showModal && (
+            <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={() => setShowModal(false)}>
+                <motion.div 
+                    initial={{ scale: 0.95, opacity: 0 }} 
+                    animate={{ scale: 1, opacity: 1 }} 
+                    exit={{ scale: 0.95, opacity: 0 }}
+                    onClick={e => e.stopPropagation()}
+                    className="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-hidden shadow-2xl flex flex-col"
+                >
+                    <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                         <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+                            {editingPlan ? <Edit size={20} className="text-indigo-500" /> : <Plus size={20} className="text-indigo-500" />}
+                            {editingPlan ? 'Edit Paket' : 'Tambah Paket Baru'}
+                         </h2>
+                         <button onClick={() => setShowModal(false)} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors">
+                            <X size={24} />
+                        </button>
+                    </div>
+
+                    <div className="overflow-y-auto p-6">
+                        <form id="planForm" onSubmit={handleSubmit} className="space-y-6">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="col-span-1 md:col-span-2">
+                                    <label className="block text-sm font-bold text-slate-700 mb-2">Nama Paket</label>
+                                    <input 
+                                        type="text" 
+                                        required 
+                                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all font-medium"
+                                        placeholder="Contoh: Premium Pro"
+                                        value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} 
+                                    />
+                                </div>
+                                
+                                <div>
+                                    <label className="block text-sm font-bold text-slate-700 mb-2">Harga (IDR)</label>
+                                    <div className="relative">
+                                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">Rp</span>
+                                        <input 
+                                            type="number" 
+                                            className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all font-medium"
+                                            value={formData.price} onChange={(e) => setFormData({...formData, price: e.target.value})} 
+                                        />
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-bold text-slate-700 mb-2">Durasi (Bulan)</label>
+                                    <input type="number" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all font-medium" value={formData.duration_months} onChange={(e) => setFormData({...formData, duration_months: e.target.value})} />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-bold text-slate-700 mb-2">Maks Kata / Cek</label>
+                                    <input type="number" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all font-medium" value={formData.max_words_per_check} onChange={(e) => setFormData({...formData, max_words_per_check: e.target.value})} />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-bold text-slate-700 mb-2">Cek / Bulan</label>
+                                    <input type="number" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all font-medium" value={formData.monthly_checks} onChange={(e) => setFormData({...formData, monthly_checks: e.target.value})} />
+                                </div>
+
+                                <div className="col-span-1 md:col-span-2">
+                                    <label className="block text-sm font-bold text-slate-700 mb-2">Deskripsi Singkat</label>
+                                    <input type="text" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all font-medium" value={formData.description} onChange={(e) => setFormData({...formData, description: e.target.value})} />
+                                </div>
+
+                                <div className="col-span-1 md:col-span-2">
+                                    <label className="block text-sm font-bold text-slate-700 mb-2">Daftar Fitur (1 per baris)</label>
+                                    <textarea rows="4" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all font-medium" value={formData.features} onChange={(e) => setFormData({...formData, features: e.target.value})} placeholder="Contoh:\nHingga 10.000 Kata\nPrioritas Server" />
+                                </div>
+
+                                <div className="col-span-1 md:col-span-2 grid grid-cols-2 gap-4">
+                                    <label className={`flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-all ${formData.can_export_pdf ? 'bg-indigo-50 border-indigo-200 ring-2 ring-indigo-500/20' : 'bg-white border-slate-200'}`}>
+                                        <input type="checkbox" className="w-5 h-5 text-indigo-600 rounded" checked={formData.can_export_pdf} onChange={(e) => setFormData({...formData, can_export_pdf: e.target.checked})} />
+                                        <span className="font-bold text-slate-700">Export PDF</span>
+                                    </label>
+                                    <label className={`flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-all ${formData.is_active ? 'bg-emerald-50 border-emerald-200 ring-2 ring-emerald-500/20' : 'bg-white border-slate-200'}`}>
+                                        <input type="checkbox" className="w-5 h-5 text-emerald-600 rounded" checked={formData.is_active} onChange={(e) => setFormData({...formData, is_active: e.target.checked})} />
+                                        <span className="font-bold text-slate-700">Status Aktif</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div className="p-6 border-t border-slate-100 bg-slate-50 flex gap-3">
+                         <button type="button" onClick={() => setShowModal(false)} className="flex-1 py-3.5 border border-slate-200 rounded-xl text-slate-600 font-bold hover:bg-white transition-colors">
+                            Batal
+                         </button>
+                         <button type="submit" form="planForm" className="flex-1 py-3.5 bg-indigo-600 text-white rounded-xl font-bold shadow-lg shadow-indigo-600/20 hover:bg-indigo-700 hover:shadow-indigo-600/30 transition-all">
+                            Simpan Paket
+                         </button>
+                    </div>
+                </motion.div>
             </div>
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Nama Paket</label>
-                <input type="text" required className="w-full px-4 py-2.5 border border-gray-200 rounded-lg" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Harga (Rp)</label>
-                  <input type="number" className="w-full px-4 py-2.5 border border-gray-200 rounded-lg" value={formData.price} onChange={(e) => setFormData({...formData, price: e.target.value})} />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Durasi (bulan)</label>
-                  <input type="number" className="w-full px-4 py-2.5 border border-gray-200 rounded-lg" value={formData.duration_months} onChange={(e) => setFormData({...formData, duration_months: e.target.value})} />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Maks Kata/Cek</label>
-                  <input type="number" className="w-full px-4 py-2.5 border border-gray-200 rounded-lg" value={formData.max_words_per_check} onChange={(e) => setFormData({...formData, max_words_per_check: e.target.value})} />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Cek/Bulan</label>
-                  <input type="number" className="w-full px-4 py-2.5 border border-gray-200 rounded-lg" value={formData.monthly_checks} onChange={(e) => setFormData({...formData, monthly_checks: e.target.value})} />
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
-                <input type="text" className="w-full px-4 py-2.5 border border-gray-200 rounded-lg" value={formData.description} onChange={(e) => setFormData({...formData, description: e.target.value})} />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Fitur (satu per baris)</label>
-                <textarea rows="3" className="w-full px-4 py-2.5 border border-gray-200 rounded-lg" value={formData.features} onChange={(e) => setFormData({...formData, features: e.target.value})} placeholder="Contoh:\nHingga 10,000 kata\n100 cek/bulan" />
-              </div>
-              <div className="flex items-center gap-4">
-                <label className="flex items-center gap-2"><input type="checkbox" checked={formData.can_export_pdf} onChange={(e) => setFormData({...formData, can_export_pdf: e.target.checked})} /> Export PDF</label>
-                <label className="flex items-center gap-2"><input type="checkbox" checked={formData.is_active} onChange={(e) => setFormData({...formData, is_active: e.target.checked})} /> Aktif</label>
-              </div>
-              <div className="flex gap-3 pt-4">
-                <button type="button" onClick={() => setShowModal(false)} className="flex-1 py-2.5 border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50">Batal</button>
-                <button type="submit" className="flex-1 py-2.5 bg-blue-500 text-white rounded-lg font-medium hover:bg-blue-600">Simpan</button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
     </div>
   );
 }

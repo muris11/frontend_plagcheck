@@ -1,4 +1,5 @@
-import { ArrowLeft, CheckCircle, CreditCard, Upload } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ArrowLeft, CheckCircle, QrCode, ShieldCheck, Smartphone, Upload, Wallet } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -57,8 +58,8 @@ function Checkout() {
     setUploading(true);
     try {
       await publicApi.uploadPaymentProof(planId, payment.method, payment.amount, payment.file);
-      alert('Bukti pembayaran berhasil dikirim! Admin kami akan memverifikasi secepatnya.');
-      navigate('/dashboard'); // Redirect to dashboard after success
+      // alert('Bukti pembayaran berhasil dikirim! Admin kami akan memverifikasi secepatnya.');
+      navigate('/dashboard'); 
     } catch (err) {
       alert(err.response?.data?.detail || 'Gagal mengirim bukti pembayaran');
     } finally {
@@ -68,360 +69,218 @@ function Checkout() {
 
   const formatPrice = (price) => `Rp ${new Intl.NumberFormat('id-ID').format(price)}`;
 
-  if (loading) return <div className="checkout-page loading"><div className="spinner"></div></div>;
-  if (error) return <div className="checkout-page error"><h3>{error}</h3><Link to="/pricing" className="btn btn-secondary">Kembali</Link></div>;
+  if (loading) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-slate-50">
+           <div className="w-12 h-12 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+        </div>
+      );
+  }
+
+  if (error) {
+      return (
+        <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 p-4">
+             <div className="bg-white p-8 rounded-3xl border border-red-100 shadow-xl shadow-red-500/5 text-center max-w-md w-full">
+                 <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4 text-red-500">
+                     <ShieldCheck size={32} />
+                 </div>
+                 <h3 className="text-xl font-bold text-slate-900 mb-2">{error}</h3>
+                 <p className="text-slate-500 mb-6">Silakan coba lagi atau pilih paket yang lain.</p>
+                 <Link to="/pricing" className="block w-full py-3 bg-slate-900 text-white rounded-xl font-bold hover:bg-slate-800 transition-colors">
+                    Kembali ke Harga
+                 </Link>
+             </div>
+        </div>
+      );
+  }
 
   return (
-    <div className="checkout-page">
-      <div className="container checkout-container">
-        <Link to="/pricing" className="back-link">
-          <ArrowLeft size={16} /> Kembali ke Pilihan Paket
+    <div className="min-h-screen bg-slate-50 py-12 px-4 md:px-8">
+      <div className="max-w-6xl mx-auto">
+        <Link to="/pricing" className="inline-flex items-center gap-2 text-slate-500 hover:text-indigo-600 font-bold mb-8 transition-colors">
+          <ArrowLeft size={20} /> Kembali ke Pilihan Paket
         </Link>
         
-        <h1 className="page-title">Checkout & Pembayaran</h1>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+          {/* Left Column: Form */}
+          <div className="lg:col-span-2 space-y-8">
+             <div>
+                 <h1 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight mb-2">Checkout & Pembayaran</h1>
+                 <p className="text-slate-500">Selesaikan pembayaran untuk mengaktifkan paket Premium Anda.</p>
+             </div>
 
-        <div className="checkout-grid">
-          {/* Left: Payment Form */}
-          <div className="checkout-form-section">
-            <div className="card">
-              <h2 className="section-title">Metode Pembayaran</h2>
-              
-              <div className="payment-methods">
-                 <button 
-                    className={`method-card ${payment.method === 'gopay' ? 'active' : ''}`}
-                    onClick={() => setPayment({...payment, method: 'gopay'})}
-                 >
-                    <div className="radio-circle"></div>
-                    <span className="method-name">GoPay</span>
-                    <span className="method-number">085773818846</span>
-                 </button>
-                 
-                 <button 
-                    className={`method-card ${payment.method === 'dana' ? 'active' : ''}`}
-                    onClick={() => setPayment({...payment, method: 'dana'})}
-                 >
-                    <div className="radio-circle"></div>
-                    <span className="method-name">Dana</span>
-                    <span className="method-number">085773818846</span>
-                 </button>
+             <div className="bg-white rounded-[2rem] p-6 md:p-8 shadow-xl shadow-slate-200/50 border border-slate-100">
+                 <h2 className="text-xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                     <div className="w-8 h-8 rounded-lg bg-indigo-100 flex items-center justify-center text-indigo-600">
+                         <Wallet size={18} />
+                     </div>
+                     Metode Pembayaran
+                 </h2>
 
-                 <button 
-                    className={`method-card ${payment.method === 'qris' ? 'active' : ''}`}
-                    onClick={() => setPayment({...payment, method: 'qris'})}
-                 >
-                    <div className="radio-circle"></div>
-                    <span className="method-name">QRIS</span>
-                 </button>
-              </div>
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                    {[
+                        { id: 'gopay', name: 'GoPay', icon: Smartphone, number: '085773818846', color: 'bg-blue-50 border-blue-200 text-blue-600' },
+                        { id: 'dana', name: 'DANA', icon: Smartphone, number: '085773818846', color: 'bg-sky-50 border-sky-200 text-sky-600' },
+                        { id: 'qris', name: 'QRIS', icon: QrCode, number: 'Scan Code', color: 'bg-slate-50 border-slate-200 text-slate-600' }
+                    ].map((method) => (
+                        <button
+                            key={method.id}
+                            onClick={() => setPayment({...payment, method: method.id})}
+                            className={`p-4 rounded-xl border-2 transition-all flex items-center gap-4 text-left relative overflow-hidden ${
+                                payment.method === method.id 
+                                ? 'border-indigo-600 bg-indigo-50/50 ring-4 ring-indigo-500/10' 
+                                : 'border-slate-100 hover:border-indigo-200 hover:bg-slate-50'
+                            }`}
+                        >
+                            <div className={`w-10 h-10 rounded-full flex items-center justify-center ${method.color}`}>
+                                <method.icon size={20} />
+                            </div>
+                            <div>
+                                <div className="font-bold text-slate-900">{method.name}</div>
+                                <div className="text-xs font-mono text-slate-500">{method.number}</div>
+                            </div>
+                            {payment.method === method.id && (
+                                <div className="absolute top-4 right-4 text-indigo-600">
+                                    <CheckCircle size={20} strokeWidth={3} />
+                                </div>
+                            )}
+                        </button>
+                    ))}
+                 </div>
 
-              {/* QRIS Image Display */}
-              {payment.method === 'qris' && (
-                <div className="qris-section mt-4 p-4 bg-gray-50 rounded-xl text-center">
-                  <p className="text-sm text-gray-600 mb-3">Scan QRIS berikut untuk pembayaran:</p>
-                  <img 
-                    src="/images/image.png" 
-                    alt="QRIS Payment" 
-                    className="mx-auto max-w-[280px] rounded-lg shadow-md"
-                  />
-                  <p className="text-xs text-gray-500 mt-2">Berlaku untuk semua aplikasi e-wallet</p>
-                </div>
-              )}
+                 {payment.method === 'qris' && (
+                     <motion.div 
+                        initial={{ opacity: 0, height: 0 }} 
+                        animate={{ opacity: 1, height: 'auto' }}
+                        className="mb-8 p-6 bg-slate-50 rounded-2xl border border-slate-200 text-center"
+                     >
+                        <p className="text-sm font-bold text-slate-500 mb-4 uppercase tracking-widest">Scan QRIS untuk membayar</p>
+                        <div className="bg-white p-4 rounded-xl inline-block shadow-sm mb-2">
+                             <img 
+                                src="/images/image.png" 
+                                alt="QRIS Code" 
+                                className="w-48 h-auto mx-auto rounded-lg shadow-sm" 
+                             />
+                        </div>
+                        <p className="text-xs text-slate-400 font-medium">Mendukung GoPay, OVO, DANA, LinkAja, BCA Mobile, dll.</p>
+                     </motion.div>
+                 )}
 
-              <h2 className="section-title mt-6">Konfirmasi Pembayaran</h2>
-              <form onSubmit={handleSubmit} className="confirm-form">
-                <div className="form-group">
-                    <label>Nominal Transfer</label>
-                    <div className="input-group">
-                        <span className="prefix">Rp</span>
-                        <input 
-                            type="number" 
-                            className="input" 
-                            value={payment.amount}
-                            onChange={(e) => setPayment({...payment, amount: e.target.value})}
-                            placeholder="Contoh: 50000"
-                            required
-                        />
+                 <div className="w-full h-px bg-slate-100 my-8"></div>
+
+                 <h2 className="text-xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                     <div className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-600">
+                         <Upload size={18} />
+                     </div>
+                     Konfirmasi Pembayaran
+                 </h2>
+
+                 <form onSubmit={handleSubmit} className="space-y-6">
+                    <div>
+                        <label className="block text-sm font-bold text-slate-700 mb-2">Nominal Transfer</label>
+                        <div className="relative">
+                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">Rp</span>
+                            <input 
+                                type="number" 
+                                className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all font-medium text-slate-900"
+                                value={payment.amount}
+                                onChange={(e) => setPayment({...payment, amount: e.target.value})}
+                                placeholder="50000"
+                                required
+                            />
+                        </div>
                     </div>
-                </div>
 
-                <div className="form-group">
-                    <label>Upload Bukti Transfer</label>
-                    <div className="file-upload-box">
-                        <input 
-                            type="file" 
-                            id="proof-upload"
-                            accept="image/*"
-                            onChange={(e) => setPayment({...payment, file: e.target.files?.[0]})}
-                            hidden
-                        />
-                        <label htmlFor="proof-upload" className="upload-label">
-                            <Upload size={24} className="upload-icon" />
-                            <span>{payment.file ? payment.file.name : 'Klik untuk upload gambar bukti transfer'}</span>
-                        </label>
+                    <div>
+                        <label className="block text-sm font-bold text-slate-700 mb-2">Bukti Transfer</label>
+                        <div className="relative group">
+                            <input 
+                                type="file" 
+                                id="proof-upload"
+                                accept="image/*"
+                                onChange={(e) => setPayment({...payment, file: e.target.files?.[0]})}
+                                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                            />
+                            <div className={`border-2 border-dashed rounded-xl p-8 text-center transition-all ${
+                                payment.file 
+                                ? 'border-emerald-500 bg-emerald-50/50' 
+                                : 'border-slate-200 bg-slate-50 group-hover:bg-white group-hover:border-indigo-400'
+                            }`}>
+                                <div className={`w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 transition-colors ${
+                                    payment.file ? 'bg-emerald-100 text-emerald-600' : 'bg-indigo-50 text-indigo-500 group-hover:bg-indigo-100 group-hover:text-indigo-600'
+                                }`}>
+                                    {payment.file ? <CheckCircle size={24} /> : <Upload size={24} />}
+                                </div>
+                                <div className="font-bold text-slate-900 text-lg mb-1">
+                                    {payment.file ? payment.file.name : 'Klik untuk upload bukti'}
+                                </div>
+                                <p className="text-slate-400 text-sm">{payment.file ? 'Siap dikirim' : 'Format: JPG, PNG, PDF (Max 5MB)'}</p>
+                            </div>
+                        </div>
                     </div>
-                </div>
 
-                <button type="submit" className="btn btn-primary w-full" disabled={uploading}>
-                    {uploading ? (
-                        <div className="spinner-sm"></div>
-                    ) : (
-                        <>
-                            <CheckCircle size={18} /> Konfirmasi Pembayaran
-                        </>
-                    )}
-                </button>
-              </form>
-            </div>
+                    <button 
+                        type="submit" 
+                        disabled={uploading}
+                        className="w-full py-4 bg-indigo-600 text-white rounded-xl font-bold text-lg shadow-xl shadow-indigo-600/30 hover:bg-indigo-700 hover:shadow-indigo-600/40 hover:-translate-y-1 transition-all disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    >
+                        {uploading ? (
+                            <>
+                                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                                Memproses...
+                            </>
+                        ) : (
+                            <>
+                                <ShieldCheck size={20} /> Konfirmasi Pembayaran
+                            </>
+                        )}
+                    </button>
+                 </form>
+             </div>
           </div>
 
-          {/* Right: Order Summary */}
-          <div className="checkout-summary-section">
-            <div className="card summary-card">
-              <h3>Ringkasan Pesanan</h3>
-              <div className="plan-summary">
-                <div className="plan-header">
-                    <span className="plan-label">Paket Dipilih</span>
-                    <h4 className="plan-title">{plan.name}</h4>
-                </div>
-                <div className="plan-price">
-                    {formatPrice(plan.price)}
-                    <span className="period">/bulan</span>
-                </div>
-              </div>
-              
-              <div className="summary-details">
-                <div className="detail-row">
-                    <span>Subtotal</span>
-                    <span>{formatPrice(plan.price)}</span>
-                </div>
-                <div className="detail-row">
-                    <span>Biaya Admin</span>
-                    <span>Rp 0</span>
-                </div>
-                <div className="divider"></div>
-                <div className="detail-row total">
-                    <span>Total Tagihan</span>
-                    <span>{formatPrice(plan.price)}</span>
-                </div>
-              </div>
+          {/* Right Column: Summary */}
+          <div className="lg:col-span-1">
+             <div className="bg-white rounded-3xl p-6 shadow-xl shadow-slate-200/50 border border-slate-100 sticky top-8">
+                 <h3 className="text-lg font-black text-slate-900 mb-6">Ringkasan Pesanan</h3>
+                 
+                 <div className="bg-slate-50 p-4 rounded-2xl mb-6 flex items-start justify-between">
+                     <div>
+                         <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Paket</div>
+                         <div className="text-xl font-black text-slate-900">{plan?.name}</div>
+                     </div>
+                     <div className="text-right">
+                         <div className="text-lg font-bold text-indigo-600">{formatPrice(plan?.price)}</div>
+                         <div className="text-xs font-medium text-slate-500">/bulan</div>
+                     </div>
+                 </div>
 
-              <div className="secure-badge">
-                <CreditCard size={14} /> Transaksi Aman & Terenkripsi
-              </div>
-            </div>
+                 <div className="space-y-4 mb-2">
+                     <div className="flex justify-between text-sm text-slate-500 font-medium">
+                         <span>Subtotal</span>
+                         <span className="text-slate-900">{formatPrice(plan?.price)}</span>
+                     </div>
+                     <div className="flex justify-between text-sm text-slate-500 font-medium">
+                         <span>Biaya Admin</span>
+                         <span className="text-emerald-600 font-bold">Gratis</span>
+                     </div>
+                     <div className="w-full h-px bg-slate-100 dashed"></div>
+                     <div className="flex justify-between items-center pt-2">
+                         <span className="font-bold text-slate-900">Total Tagihan</span>
+                         <span className="text-2xl font-black text-slate-900">{formatPrice(plan?.price)}</span>
+                     </div>
+                 </div>
+                 
+                 <div className="mt-8 pt-6 border-t border-slate-100">
+                     <div className="flex items-center justify-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-wide">
+                         <ShieldCheck size={14} className="text-emerald-500" />
+                         Transaksi Aman & Terenkripsi
+                     </div>
+                 </div>
+             </div>
           </div>
         </div>
       </div>
-
-      <style>{`
-        .checkout-page {
-          min-height: 100vh;
-          background-color: #F9FAFB;
-          padding: 2rem 0 5rem;
-        }
-        
-        .loading, .error {
-           display: flex;
-           flex-direction: column;
-           align-items: center;
-           justify-content: center;
-           height: 50vh;
-        }
-
-        .back-link {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.5rem;
-          color: var(--text-secondary);
-          text-decoration: none;
-          margin-bottom: 2rem;
-          font-weight: 500;
-        }
-        
-        .back-link:hover { color: var(--color-primary); }
-
-        .page-title {
-          font-size: 2rem;
-          margin-bottom: 2rem;
-          color: var(--text-primary);
-        }
-
-        .checkout-grid {
-          display: grid;
-          grid-template-columns: 1fr 380px;
-          gap: 2rem;
-        }
-
-        @media (max-width: 900px) {
-          .checkout-grid { grid-template-columns: 1fr; }
-          .checkout-summary-section { order: -1; }
-        }
-
-        .section-title {
-          font-size: 1.1rem;
-          font-weight: 600;
-          margin-bottom: 1rem;
-          color: var(--text-primary);
-        }
-        .mt-6 { margin-top: 1.5rem; }
-
-        /* Payment Methods */
-        .payment-methods {
-          display: flex;
-          flex-direction: column;
-          gap: 0.75rem;
-        }
-
-        .method-card {
-          display: flex;
-          align-items: center;
-          gap: 1rem;
-          padding: 1rem;
-          border: 1px solid var(--border-color);
-          border-radius: 8px;
-          background: white;
-          cursor: pointer;
-          transition: all 0.2s;
-          width: 100%;
-          text-align: left;
-        }
-
-        .method-card:hover { border-color: var(--color-primary); }
-        .method-card.active {
-          border-color: var(--color-primary);
-          background-color: #EFF6FF;
-        }
-        .method-card.disabled {
-          opacity: 0.6;
-          cursor: not-allowed;
-          background-color: #F3F4F6;
-        }
-
-        .radio-circle {
-          width: 20px;
-          height: 20px;
-          border-radius: 50%;
-          border: 2px solid #D1D5DB;
-          position: relative;
-        }
-
-        .method-card.active .radio-circle {
-          border-color: var(--color-primary);
-        }
-        .method-card.active .radio-circle::after {
-          content: '';
-          position: absolute;
-          width: 10px;
-          height: 10px;
-          background: var(--color-primary);
-          border-radius: 50%;
-          top: 3px;
-          left: 3px;
-        }
-
-        .method-name { font-weight: 600; }
-        .method-number { margin-left: auto; color: var(--text-secondary); font-size: 0.9rem; }
-
-        /* Form */
-        .form-group { margin-bottom: 1.25rem; }
-        .form-group label {
-          display: block;
-          margin-bottom: 0.5rem;
-          font-weight: 500;
-          font-size: 0.95rem;
-        }
-
-        .input-group {
-          position: relative;
-          display: flex;
-          align-items: center;
-        }
-
-        .prefix {
-          position: absolute;
-          left: 1rem;
-          color: var(--text-secondary);
-          font-weight: 600;
-        }
-
-        .input-group .input { padding-left: 2.5rem; }
-
-        .file-upload-box {
-          border: 2px dashed var(--border-color);
-          border-radius: 8px;
-          padding: 2rem;
-          text-align: center;
-          cursor: pointer;
-          transition: all 0.2s;
-        }
-        
-        .file-upload-box:hover { border-color: var(--color-primary); background: #F9FAFB; }
-
-        .upload-label {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 0.5rem;
-          color: var(--text-secondary);
-          font-size: 0.9rem;
-          cursor: pointer;
-        }
-
-        .upload-icon { color: var(--color-primary); }
-
-        .w-full { width: 100%; }
-        .spinner-sm {
-           width: 20px;
-           height: 20px;
-           border: 2px solid rgba(255,255,255,0.3);
-           border-top-color: white;
-           border-radius: 50%;
-           animation: spin 1s linear infinite;
-        }
-
-        /* Summary */
-        .summary-card { background: #F8FAFC; border: 1px solid #E2E8F0; }
-        
-        .plan-summary {
-          display: flex;
-          justify-content: space-between;
-          align-items: flex-start;
-          margin-bottom: 1.5rem;
-          padding-bottom: 1.5rem;
-          border-bottom: 1px solid #E2E8F0;
-        }
-        
-        .plan-label { font-size: 0.85rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; display: block; }
-        .plan-title { font-size: 1.5rem; font-weight: 700; margin: 0; }
-        
-        .plan-price { text-align: right; font-size: 1.25rem; font-weight: 700; color: var(--color-primary); }
-        .plan-price .period { font-size: 0.9rem; font-weight: 500; color: var(--text-muted); }
-
-        .detail-row {
-          display: flex;
-          justify-content: space-between;
-          margin-bottom: 0.75rem;
-          color: var(--text-secondary);
-          font-size: 0.95rem;
-        }
-        
-        .total {
-          color: var(--text-primary);
-          font-weight: 700;
-          font-size: 1.1rem;
-          margin-top: 1rem;
-        }
-
-        .secure-badge {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 6px;
-          margin-top: 1.5rem;
-          font-size: 0.8rem;
-          color: var(--text-muted);
-        }
-      `}</style>
     </div>
   );
 }

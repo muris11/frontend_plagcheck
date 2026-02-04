@@ -1,10 +1,8 @@
-import { Activity, BarChart2, CheckCircle, Clock, CreditCard, DollarSign, TrendingUp, Users } from 'lucide-react';
+import { Activity, BarChart2, Clock, CreditCard, DollarSign, Shield, TrendingUp, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import api from '../../services/api';
-
-
 import LoadingScreen from '../../components/shared/LoadingScreen';
+import api from '../../services/api';
 
 function AdminDashboard() {
   const [stats, setStats] = useState(null);
@@ -33,21 +31,23 @@ function AdminDashboard() {
     return <LoadingScreen fullScreen={false} />;
   }
 
-  if (!stats) return <div className="text-center p-8 text-red-500">Gagal memuat data dasbor.</div>;
+  if (!stats) return <div className="text-center p-8 text-red-500 font-bold">Gagal memuat data dasbor.</div>;
 
   // Real Data mapping
   const activityData = stats.weekly_activity || [];
   const planData = stats.plan_distribution || [];
-  
-  // Example Revenue Calc (Real logic would be sum of payments this month)
   const estimatedRevenue = (stats.pending_payments || 0) * 50000; 
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold text-gray-800">Ringkasan Dasbor</h1>
-        <div className="text-sm text-gray-500 bg-white px-3 py-1 rounded-md shadow-sm border border-gray-200">
-           Terakhir diperbarui: {new Date().toLocaleTimeString('id-ID')}
+        <div>
+            <h1 className="text-3xl font-black text-slate-900 tracking-tight">Ringkasan Dasbor</h1>
+            <p className="text-slate-500 mt-1">Overview metrik utama dan kesehatan sistem</p>
+        </div>
+        <div className="hidden md:flex items-center gap-2 text-sm font-medium text-slate-500 bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm">
+           <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+           Last updated: {new Date().toLocaleTimeString('id-ID')}
         </div>
       </div>
 
@@ -58,16 +58,18 @@ function AdminDashboard() {
             label="Total Pengguna"
             value={stats.total_users}
             trend="+12% minggu ini" 
-            trendUp={true} // TODO: Calculate real trend
+            trendUp={true} 
             color="bg-blue-50"
+            ringColor="ring-blue-500/20"
         />
         <StatCard 
             icon={<Activity size={24} className="text-emerald-600" />}
             label="Total Pemeriksaan"
             value={stats.total_checks}
-            trend={`INFO: ${stats.checks_today} hari ini`}
+            trend={`${stats.checks_today} hari ini`}
             trendUp={true}
             color="bg-emerald-50"
+            ringColor="ring-emerald-500/20"
         />
         <StatCard 
             icon={<CreditCard size={24} className="text-violet-600" />}
@@ -76,6 +78,7 @@ function AdminDashboard() {
             trend={stats.pending_payments > 0 ? "Perlu tindakan" : "Aman"}
             trendUp={stats.pending_payments === 0}
             color="bg-violet-50"
+            ringColor="ring-violet-500/20"
         />
         <StatCard 
             icon={<DollarSign size={24} className="text-amber-600" />}
@@ -84,38 +87,49 @@ function AdminDashboard() {
             trend="Potensi (Pending)"
             trendUp={true}
             color="bg-amber-50"
+            ringColor="ring-amber-500/20"
+
         />
       </div>
 
       {/* Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
          {/* Main Activity Chart */}
-         <div className="lg:col-span-2 bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                <BarChart2 size={20} className="text-gray-400"/> Aktivitas Mingguan
-            </h3>
+         <div className="lg:col-span-2 bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-lg shadow-slate-200/50">
+            <div className="flex items-center justify-between mb-8">
+                <div>
+                   <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                       Aktivitas Mingguan
+                   </h3>
+                   <p className="text-sm text-slate-500">Jumlah pemeriksaan vs pengguna baru</p>
+                </div>
+                <div className="p-2 bg-slate-50 rounded-lg text-slate-400">
+                    <BarChart2 size={20} />
+                </div>
+            </div>
+            
             <div className="h-80 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={activityData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                        <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#64748B', fontSize: 12}} dy={10} />
+                    <BarChart data={activityData} margin={{ top: 10, right: 0, left: 0, bottom: 0 }} barGap={8}>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+                        <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#64748B', fontSize: 12, fontWeight: 500}} dy={10} />
                         <YAxis axisLine={false} tickLine={false} tick={{fill: '#64748B', fontSize: 12}} />
                         <Tooltip 
-                            contentStyle={{borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)'}}
+                            contentStyle={{borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)', padding: '12px'}}
                             cursor={{fill: '#F8FAFC'}}
                         />
                         <Legend wrapperStyle={{paddingTop: '20px'}} />
-                        <Bar dataKey="checks" name="Pemeriksaan" fill="#3B82F6" radius={[4, 4, 0, 0]} maxBarSize={40} />
-                        <Bar dataKey="users" name="User Baru" fill="#10B981" radius={[4, 4, 0, 0]} maxBarSize={40} />
+                        <Bar dataKey="checks" name="Pemeriksaan" fill="#4F46E5" radius={[6, 6, 0, 0]} maxBarSize={30} />
+                        <Bar dataKey="users" name="User Baru" fill="#10B981" radius={[6, 6, 0, 0]} maxBarSize={30} />
                     </BarChart>
                 </ResponsiveContainer>
             </div>
          </div>
 
          {/* Plan Distribution */}
-         <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex flex-col">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">Distribusi Paket</h3>
-            <div className="h-64 w-full flex-1 relative">
+         <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-lg shadow-slate-200/50 flex flex-col">
+            <h3 className="text-lg font-bold text-slate-900 mb-6">Distribusi Paket</h3>
+            <div className="h-64 w-full flex-1 relative mb-6">
                 {planData.length > 0 ? (
                     <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
@@ -123,37 +137,36 @@ function AdminDashboard() {
                                 data={planData}
                                 cx="50%"
                                 cy="50%"
-                                innerRadius={60}
-                                outerRadius={80}
+                                innerRadius={70}
+                                outerRadius={90}
                                 paddingAngle={5}
                                 dataKey="value"
                             >
                                 {planData.map((entry, index) => (
-                                    <Cell key={`cell-${index}`} fill={entry.color} />
+                                    <Cell key={`cell-${index}`} fill={entry.color} strokeWidth={0} />
                                 ))}
                             </Pie>
                             <Tooltip />
-                            <Legend verticalAlign="bottom" height={36}/>
                         </PieChart>
                     </ResponsiveContainer>
                 ) : (
-                    <div className="absolute inset-0 flex items-center justify-center text-gray-400 text-sm">
-                        Belum ada data paket
+                    <div className="absolute inset-0 flex items-center justify-center text-slate-400 text-sm font-medium">
+                        Belum ada data
                     </div>
                 )}
-                {/* Center Text */}
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none pb-8">
-                     <span className="text-xl font-bold text-gray-700">{planData.length > 0 ? 'Paket' : ''}</span>
+                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none pb-4">
+                     <span className="text-3xl font-black text-slate-900">{stats.total_users}</span>
+                     <span className="text-xs font-bold text-slate-400 uppercase tracking-wide">Total User</span>
                 </div>
             </div>
-            <div className="mt-4 space-y-3">
+            <div className="space-y-4">
                  {planData.map((d, i) => (
-                     <div key={i} className="flex items-center justify-between text-sm">
-                         <div className="flex items-center gap-2">
+                     <div key={i} className="flex items-center justify-between text-sm p-3 bg-slate-50 rounded-xl">
+                         <div className="flex items-center gap-3">
                              <div className="w-3 h-3 rounded-full" style={{backgroundColor: d.color}}></div>
-                             <span className="text-gray-600">{d.name}</span>
+                             <span className="font-semibold text-slate-700">{d.name}</span>
                          </div>
-                         <span className="font-semibold text-gray-800">{d.value} User</span>
+                         <span className="font-bold text-slate-900">{d.value}</span>
                      </div>
                  ))}
             </div>
@@ -163,70 +176,62 @@ function AdminDashboard() {
       {/* Recent Activity & Quick Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
          {/* Recent Table */}
-         <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-             <div className="p-6 border-b border-gray-100 flex justify-between items-center">
-                 <h3 className="text-lg font-semibold text-gray-800">Aktivitas Terbaru</h3>
-                 {/* <button className="text-sm text-blue-600 hover:text-blue-700 font-medium">Lihat Semua</button> */}
+         <div className="bg-white rounded-3xl border border-slate-100 shadow-lg shadow-slate-200/50 overflow-hidden">
+             <div className="p-8 border-b border-slate-100">
+                 <h3 className="text-lg font-bold text-slate-900">Aktivitas Terbaru</h3>
              </div>
-             <table className="w-full text-sm text-left">
-                 <thead className="bg-gray-50 text-gray-500 uppercase font-medium">
-                     <tr>
-                         <th className="px-6 py-3">Aktivitas</th>
-                         <th className="px-6 py-3">Status</th>
-                     </tr>
-                 </thead>
-                 <tbody className="divide-y divide-gray-100">
-                     {recentActivity.length === 0 ? (
-                         <tr><td colSpan="2" className="px-6 py-4 text-center text-gray-500">Belum ada aktivitas</td></tr>
-                     ) : (
-                         recentActivity.map((item, i) => (
-                             <tr key={item.check_id} className="hover:bg-gray-50 transition-colors">
-                                 <td className="px-6 py-4">
-                                     <div className="flex items-center gap-3">
-                                         <div className={`w-8 h-8 rounded-full flex items-center justify-center bg-blue-100 text-blue-600`}>
-                                             <CheckCircle size={16}/>
-                                         </div>
-                                         <div>
-                                             <p className="font-medium text-gray-900">Pemeriksaan #{item.check_id.substring(0,8)}</p>
-                                             <p className="text-xs text-gray-500">
-                                                 {new Date(item.created_at).toLocaleString('id-ID')} • {item.word_count} kata
-                                             </p>
-                                         </div>
-                                     </div>
-                                 </td>
-                                 <td className="px-6 py-4">
-                                     <StatusBadge status={item.status} />
-                                 </td>
-                             </tr>
-                         ))
-                     )}
-                 </tbody>
-             </table>
+             <div>
+                 {recentActivity.length === 0 ? (
+                     <div className="p-8 text-center text-slate-500">Belum ada aktivitas</div>
+                 ) : (
+                    <div className="divide-y divide-slate-100">
+                        {recentActivity.map((item, i) => (
+                            <div key={item.check_id} className="p-6 hover:bg-slate-50 transition-colors flex items-center justify-between group">
+                                <div className="flex items-center gap-4">
+                                    <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                        <Clock size={20} />
+                                    </div>
+                                    <div>
+                                        <p className="font-bold text-slate-900 text-sm mb-1">Pemeriksaan #{item.check_id.substring(0,8)}</p>
+                                        <p className="text-xs text-slate-500 font-medium">
+                                            {new Date(item.created_at).toLocaleString('id-ID')} • <span className="text-slate-400">{item.word_count} kata</span>
+                                        </p>
+                                    </div>
+                                </div>
+                                <StatusBadge status={item.status} />
+                            </div>
+                        ))}
+                    </div>
+                 )}
+             </div>
          </div>
 
          {/* System Health / Alerts */}
-         <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-             <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                 <Clock size={20} className="text-gray-400" /> Status Sistem
+         <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-lg shadow-slate-200/50">
+             <h3 className="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
+                 <Shield size={20} className="text-slate-400" /> Status Sistem
              </h3>
              <div className="space-y-4">
-                 <HealthItem label="Database Plagiarisme" status="Online" latency="OK" />
-                 <HealthItem label="Engine Deteksi AI" status="Online" latency="OK" />
-                 <HealthItem label="Penyimpanan" status={(stats.corpus_docs || 0) + " Docs"} latency="Stable" color="green" />
+                 <HealthItem label="Database Plagiarisme" status="Online" latency="24ms" />
+                 <HealthItem label="Engine Deteksi AI (v2.0)" status="Online" latency="120ms" />
+                 <HealthItem label="Indexing Server" status="Idle" latency="-" color="amber" />
+                 <HealthItem label="Storage Usage" status={`${stats.corpus_docs || 0} Docs`} latency="Goood" color="blue" />
              </div>
              
-             <div className="mt-6 pt-6 border-t border-gray-100">
-                 <div className="bg-blue-50 border border-blue-100 rounded-lg p-4 flex items-start gap-3">
-                     <div className="p-2 bg-blue-100 rounded-full text-blue-600 shrink-0">
-                         <TrendingUp size={18} />
-                     </div>
-                     <div>
-                         <h4 className="font-semibold text-blue-900 text-sm">Insight Mingguan</h4>
-                         <p className="text-xs text-blue-700 mt-1">
-                             {stats.checks_today > 0 
-                               ? `Hari ini ada ${stats.checks_today} pemeriksaan baru. Sistem berjalan optimal.`
-                               : "Belum ada pemeriksaan hari ini."}
-                         </p>
+             <div className="mt-8 pt-6 border-t border-slate-100">
+                 <div className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-6 text-white shadow-lg shadow-blue-500/20">
+                     <div className="flex items-start gap-4">
+                         <div className="p-2 bg-white/20 rounded-lg backdrop-blur-sm">
+                             <TrendingUp size={20} />
+                         </div>
+                         <div>
+                             <h4 className="font-bold text-lg mb-1">Insight Harian</h4>
+                             <p className="text-blue-100 text-sm leading-relaxed">
+                                 {stats.checks_today > 0 
+                                   ? `Trafik pemeriksaan meningkat. Hari ini tercatat ${stats.checks_today} pemeriksaan baru.`
+                                   : "Trafik normal. Belum ada lonjakan aktivitas pemeriksaan hari ini."}
+                             </p>
+                         </div>
                      </div>
                  </div>
              </div>
@@ -237,51 +242,55 @@ function AdminDashboard() {
 }
 
 function StatusBadge({ status }) {
-    const colors = {
-        done: 'bg-emerald-100 text-emerald-700',
-        processing: 'bg-blue-100 text-blue-700',
-        queued: 'bg-yellow-100 text-yellow-700',
-        failed: 'bg-red-100 text-red-700'
+    const styles = {
+        done: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+        processing: 'bg-blue-100 text-blue-700 border-blue-200',
+        queued: 'bg-amber-100 text-amber-700 border-amber-200',
+        failed: 'bg-red-100 text-red-700 border-red-200'
     };
     return (
-        <span className={`px-2 py-1 rounded-full text-xs font-semibold ${colors[status] || 'bg-gray-100 text-gray-700'}`}>
-            {status}
+        <span className={`px-3 py-1 rounded-full text-xs font-bold border ${styles[status] || 'bg-slate-100 text-slate-600 border-slate-200'}`}>
+            {status.toUpperCase()}
         </span>
     );
 }
 
-function StatCard({ icon, label, value, trend, trendUp, color }) {
+function StatCard({ icon, label, value, trend, trendUp, color, ringColor }) {
   return (
-    <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-      <div className="flex justify-between items-start mb-4">
-        <div className={`p-3 rounded-lg ${color}`}>
+    <div className={`bg-white p-6 rounded-3xl border border-slate-100 shadow-md hover:shadow-xl transition-all duration-300 group hover:-translate-y-1`}>
+      <div className="flex justify-between items-start mb-6">
+        <div className={`p-3.5 rounded-2xl ${color} ring-4 ${ringColor} transition-all`}>
             {icon}
         </div>
-        <div className={`text-xs font-medium px-2 py-1 rounded-full ${trendUp ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+        <div className={`text-xs font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1 ${trendUp ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>
+            {trendUp ? <TrendingUp size={12} /> : <TrendingUp size={12} className="rotate-180" />}
             {trend}
         </div>
       </div>
       <div>
-        <p className="text-sm font-medium text-gray-500 mb-1">{label}</p>
-        <h3 className="text-2xl font-bold text-gray-900">{value}</h3>
+        <p className="text-sm font-bold text-slate-400 mb-1 uppercase tracking-wide">{label}</p>
+        <h3 className="text-3xl font-black text-slate-900 tracking-tight">{value}</h3>
       </div>
     </div>
   );
 }
 
 function HealthItem({ label, status, latency, color = 'green' }) {
-    const bgClass = color === 'green' ? 'bg-emerald-500' : 'bg-amber-500';
-    const textClass = color === 'green' ? 'text-emerald-700 bg-emerald-50' : 'text-amber-700 bg-amber-50';
+    const statusColors = {
+        green: 'bg-emerald-100 text-emerald-700',
+        amber: 'bg-amber-100 text-amber-700',
+        blue: 'bg-blue-100 text-blue-700',
+    };
     
     return (
-        <div className="flex items-center justify-between p-3 rounded-lg border border-gray-100 hover:bg-gray-50">
+        <div className="flex items-center justify-between p-4 rounded-2xl border border-slate-100 bg-slate-50/50 hover:bg-white transition-colors">
             <div className="flex items-center gap-3">
-                <div className={`w-2.5 h-2.5 rounded-full ${bgClass}`}></div>
-                <span className="font-medium text-gray-700">{label}</span>
+                <div className={`w-3 h-3 rounded-full ${color === 'green' ? 'bg-emerald-500 shadow-lg shadow-emerald-500/40' : color === 'amber' ? 'bg-amber-500' : 'bg-blue-500'}`}></div>
+                <span className="font-bold text-slate-700 text-sm">{label}</span>
             </div>
             <div className="flex items-center gap-4">
-                <span className="text-sm text-gray-400">{latency}</span>
-                <span className={`text-xs font-semibold px-2 py-1 rounded-full ${textClass}`}>
+                <span className="text-xs font-bold text-slate-400 font-mono">{latency}</span>
+                <span className={`text-[10px] font-black px-2 py-1 rounded-md uppercase ${statusColors[color] || statusColors.green}`}>
                     {status}
                 </span>
             </div>

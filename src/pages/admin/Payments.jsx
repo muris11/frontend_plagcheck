@@ -1,4 +1,5 @@
-import { Check, Eye, Upload, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Check, Eye, Filter, Upload, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import api from '../../services/api';
 
@@ -6,7 +7,7 @@ function AdminPayments() {
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [selectedProof, setSelectedProof] = useState(null); // URL for modal
+  const [selectedProof, setSelectedProof] = useState(null); 
 
   useEffect(() => {
     fetchPayments();
@@ -41,88 +42,104 @@ function AdminPayments() {
   };
 
   if (loading) {
-    return (
-      <div className="flex justify-center items-center py-20">
-        <div className="w-8 h-8 border-4 border-gray-200 border-t-blue-500 rounded-full animate-spin"></div>
-      </div>
-    );
+     return (
+        <div className="flex flex-col justify-center items-center py-20 h-96">
+          <div className="w-12 h-12 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin mb-4"></div>
+          <span className="text-gray-400 font-medium">Memuat data transaksi...</span>
+        </div>
+      );
   }
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Verifikasi Pembayaran</h1>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-black text-slate-900 tracking-tight">Verifikasi Pembayaran</h1>
+        <p className="text-slate-500 mt-1">Konfirmasi bukti transfer manual dari user</p>
+      </div>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg mb-6">
-            {error} <button onClick={fetchPayments} className="underline font-semibold ml-2">Coba lagi</button>
+        <div className="bg-red-50 border border-red-200 text-red-600 px-6 py-4 rounded-xl flex items-center justify-between">
+            <span className="font-medium">{error}</span>
+            <button onClick={fetchPayments} className="underline font-bold hover:text-red-800">Coba lagi</button>
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+      <div className="bg-white rounded-3xl border border-slate-100 shadow-xl shadow-slate-200/50 overflow-hidden">
+        {/* Toolbar */}
+        <div className="p-6 border-b border-slate-100 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2 text-slate-500 font-bold text-sm bg-slate-50 px-4 py-2 rounded-lg">
+                <Filter size={16} /> 
+                Filter Status: Semua
+            </div>
+            <div className="text-sm font-bold text-slate-400">
+                Total: {payments.length} Transaksi
+            </div>
+        </div>
+
         <div className="overflow-x-auto">
             <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-100">
+            <thead className="bg-slate-50/50 border-b border-slate-100">
                 <tr>
-                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">User</th>
-                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Paket</th>
-                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Info Bayar</th>
-                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Bukti</th>
-                <th className="px-6 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Aksi</th>
+                    <th className="px-6 py-4 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">User Info</th>
+                    <th className="px-6 py-4 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">Detail Paket</th>
+                    <th className="px-6 py-4 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">Jumlah & Metode</th>
+                    <th className="px-6 py-4 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">Bukti Bayar</th>
+                    <th className="px-6 py-4 text-center text-xs font-bold text-slate-400 uppercase tracking-wider">Status</th>
+                    <th className="px-6 py-4 text-right text-xs font-bold text-slate-400 uppercase tracking-wider">Aksi</th>
                 </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-slate-100">
                 {payments.map((p) => (
-                <tr key={p.id} className="hover:bg-gray-50 transition-colors">
+                <tr key={p.id} className="hover:bg-indigo-50/30 transition-colors group">
                     <td className="px-6 py-4">
-                    <div className="text-sm font-medium text-gray-900">{p.user_email}</div>
-                    <div className="text-xs text-gray-500">ID: {p.user_id}</div>
+                        <div className="font-bold text-slate-900">{p.user_email}</div>
+                        <div className="text-xs font-mono text-slate-400 mt-0.5">ID: {p.user_id}</div>
                     </td>
                     <td className="px-6 py-4">
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-800">
+                        <span className="inline-flex items-center px-3 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700">
                             {p.plan_name}
                         </span>
                     </td>
                     <td className="px-6 py-4">
-                        <div className="text-sm font-medium text-gray-900">Rp {p.amount.toLocaleString('id-ID')}</div>
-                        <div className="text-xs text-gray-500 uppercase tracking-wide">{p.method}</div>
+                        <div className="font-black text-slate-900">Rp {p.amount.toLocaleString('id-ID')}</div>
+                        <div className="text-xs font-bold text-slate-400 uppercase tracking-wide mt-0.5">{p.method}</div>
                     </td>
                     <td className="px-6 py-4">
                         {p.proof_url ? (
                             <button 
                                 onClick={() => setSelectedProof(getProofUrl(p.proof_url))}
-                                className="flex items-center gap-1.5 text-sm text-blue-600 hover:text-blue-800 font-medium"
+                                className="flex items-center gap-2 text-sm text-indigo-600 hover:text-indigo-800 font-bold bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors"
                             >
                                 <Eye size={16} /> Lihat
                             </button>
                         ) : (
-                            <span className="text-xs text-gray-400 italic">Tidak ada</span>
+                            <span className="text-xs font-bold text-slate-300 italic">Kosong</span>
                         )}
                     </td>
                     <td className="px-6 py-4 text-center">
-                    <span className={`inline-flex items-center justify-center px-2.5 py-1 text-xs font-bold rounded-full uppercase tracking-wide
-                        ${p.status === 'pending' ? 'bg-amber-100 text-amber-700' : 
-                          p.status === 'approved' ? 'bg-emerald-100 text-emerald-700' : 
-                          'bg-red-100 text-red-700'}`}>
+                    <span className={`inline-flex items-center justify-center px-3 py-1 text-xs font-black rounded-lg uppercase tracking-wide border
+                        ${p.status === 'pending' ? 'bg-amber-100 text-amber-700 border-amber-200' : 
+                          p.status === 'approved' ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 
+                          'bg-red-100 text-red-700 border-red-200'}`}>
                         {p.status}
                     </span>
                     </td>
                     <td className="px-6 py-4 text-right">
                     {p.status === 'pending' && (
-                        <div className="flex items-center justify-end gap-2">
+                        <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                             <button
-                            onClick={() => handleReview(p.id, 'approved')}
-                            className="flex items-center justify-center w-8 h-8 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
-                            title="Approve"
+                                onClick={() => handleReview(p.id, 'approved')}
+                                className="flex items-center justify-center p-2 text-emerald-600 hover:bg-emerald-100 rounded-xl transition-colors"
+                                title="Terima Pembayaran"
                             >
-                            <Check size={18} />
+                                <Check size={20} strokeWidth={3} />
                             </button>
                             <button
-                            onClick={() => handleReview(p.id, 'rejected')}
-                            className="flex items-center justify-center w-8 h-8 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                            title="Reject"
+                                onClick={() => handleReview(p.id, 'rejected')}
+                                className="flex items-center justify-center p-2 text-red-500 hover:bg-red-100 rounded-xl transition-colors"
+                                title="Tolak Pembayaran"
                             >
-                            <X size={18} />
+                                <X size={20} strokeWidth={3} />
                             </button>
                         </div>
                     )}
@@ -134,60 +151,68 @@ function AdminPayments() {
         </div>
 
         {payments.length === 0 && !loading && (
-          <div className="p-12 text-center">
-            <div className="inline-flex items-center justify-center w-12 h-12 bg-gray-100 rounded-full mb-3 text-gray-400">
-                <Upload size={24} />
+          <div className="p-16 text-center flex flex-col items-center justify-center">
+            <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mb-4 text-slate-300">
+                <Upload size={32} />
             </div>
-            <p className="text-gray-500 font-medium">Belum ada data pembayaran.</p>
+            <h3 className="text-lg font-bold text-slate-900">Belum ada transaksi</h3>
+            <p className="text-slate-500 mt-1">Data pembayaran akan muncul di sini</p>
           </div>
         )}
       </div>
 
       {/* Modal Proof Viewer */}
+      <AnimatePresence>
       {selectedProof && (
-        <div 
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 transition-opacity"
+        <motion.div 
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 backdrop-blur-md p-4"
             onClick={() => setSelectedProof(null)}
         >
-            <div className="relative max-w-4xl max-h-[90vh] w-full bg-white rounded-lg overflow-hidden shadow-2xl flex flex-col">
-                <div className="p-4 border-b border-gray-100 flex justify-between items-center bg-white">
-                    <h3 className="font-semibold text-gray-900">Bukti Pembayaran</h3>
+            <motion.div 
+                initial={{ scale: 0.9 }} animate={{ scale: 1 }} exit={{ scale: 0.9 }}
+                className="relative max-w-4xl max-h-[90vh] w-full bg-white rounded-2xl overflow-hidden shadow-2xl flex flex-col"
+                onClick={e => e.stopPropagation()}
+            >
+                <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-white">
+                    <h3 className="font-bold text-slate-900 text-lg">Bukti Pembayaran</h3>
                     <button 
                         onClick={() => setSelectedProof(null)}
-                        className="p-1 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100"
+                        className="p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition-colors"
                     >
                         <X size={24} />
                     </button>
                 </div>
-                <div className="flex-1 overflow-auto bg-gray-100 p-4 flex items-center justify-center">
+                <div className="flex-1 overflow-auto bg-slate-100 p-8 flex items-center justify-center">
                     {selectedProof.toLowerCase().endsWith('.pdf') ? (
                          <iframe 
                             src={selectedProof} 
-                            className="w-full h-[70vh] rounded bg-white shadow-sm" 
+                            className="w-full h-[70vh] rounded-xl bg-white shadow-lg" 
                             title="Bukti PDF"
                         />
                     ) : (
                         <img 
                             src={selectedProof} 
                             alt="Bukti Transfer" 
-                            className="max-w-full max-h-[70vh] rounded shadow-sm object-contain" 
+                            className="max-w-full max-h-[70vh] rounded-lg shadow-lg object-contain bg-white" 
                         />
                     )}
                 </div>
-                <div className="p-4 bg-white border-t border-gray-100 flex justify-end">
+                <div className="p-4 bg-white border-t border-slate-100 flex justify-between items-center">
+                     <span className="text-xs font-bold text-slate-400 uppercase">Lampiran File</span>
                      <a 
                         href={selectedProof} 
                         target="_blank" 
                         rel="noopener noreferrer"
-                        className="text-sm font-medium text-blue-600 hover:underline"
-                        onClick={(e) => e.stopPropagation()}
+                        className="px-4 py-2 bg-indigo-600 text-white text-sm font-bold rounded-lg hover:bg-indigo-700 transition-colors"
                     >
-                        Buka di tab baru
+                        Buka Original
                      </a>
                 </div>
-            </div>
-        </div>
+            </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </div>
   );
 }

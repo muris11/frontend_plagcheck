@@ -29,6 +29,8 @@ import AdminUsers from './pages/admin/Users';
 // Protected Route
 import ProtectedRoute from './components/layout/ProtectedRoute';
 
+// ... existing imports
+
 function App() {
   const location = useLocation();
   
@@ -36,11 +38,11 @@ function App() {
   const isAdminRoute = location.pathname.startsWith('/admin');
 
   return (
-    <div className="app">
+    <div className="app min-h-screen bg-surface-50 font-sans text-gray-900">
       {/* Only show main Header for non-admin routes */}
       {!isAdminRoute && <Header />}
       
-      <main>
+      <main className="animate-fade-in">
         <Routes>
           {/* Public Routes */}
           <Route path="/" element={<Home />} />

@@ -1,4 +1,4 @@
-import { Save } from 'lucide-react';
+import { Globe, Save, Server, Shield, Sliders } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import api from '../../services/api';
 
@@ -59,103 +59,131 @@ function AdminSettings() {
   };
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Pengaturan Sistem</h1>
+    <div className="max-w-4xl mx-auto space-y-8">
+      <div>
+        <h1 className="text-3xl font-black text-slate-900 tracking-tight">Pengaturan Sistem</h1>
+        <p className="text-slate-500 mt-1">Konfigurasi global parameter sistem dan limitasi</p>
+      </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-6">
+      <div className="bg-white rounded-3xl border border-slate-100 shadow-xl shadow-slate-200/50 overflow-hidden">
         {loading && (
-          <div className="flex items-center gap-3 text-gray-500">
-            <div className="w-4 h-4 border-2 border-gray-200 border-t-blue-500 rounded-full animate-spin"></div>
-            Memuat konfigurasi...
+          <div className="p-8 flex items-center justify-center gap-3 text-slate-500 bg-slate-50/50">
+            <div className="w-5 h-5 border-2 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+            <span className="font-medium">Memuat konfigurasi...</span>
           </div>
         )}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Nama Situs</label>
-          <input
-            type="text"
-            className="w-full max-w-md px-4 py-2.5 border border-gray-200 rounded-lg focus:border-blue-500 outline-none"
-            value={settings.app_name}
-            onChange={(e) => setSettings({...settings, app_name: e.target.value})}
-          />
+        
+        <div className="p-8 space-y-8">
+            {/* Section 1: General Info */}
+            <div>
+                 <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                     <Globe size={20} className="text-indigo-500" /> Identitas Aplikasi
+                 </h3>
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label className="block text-sm font-bold text-slate-700 mb-2">Nama Situs</label>
+                        <input
+                            type="text"
+                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all font-medium text-slate-900"
+                            value={settings.app_name}
+                            onChange={(e) => setSettings({...settings, app_name: e.target.value})}
+                        />
+                    </div>
+                 </div>
+            </div>
+
+            <div className="border-t border-slate-100" />
+
+            {/* Section 2: Limits */}
+            <div>
+                 <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                     <Shield size={20} className="text-emerald-500" /> Limitasi Gratis
+                 </h3>
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label className="block text-sm font-bold text-slate-700 mb-2">Cek Gratis/Hari (Anonim)</label>
+                        <input
+                        type="number"
+                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all font-medium text-slate-900"
+                        value={settings.free_daily_checks}
+                        onChange={(e) => setSettings({...settings, free_daily_checks: Number(e.target.value)})}
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-bold text-slate-700 mb-2">Maks Kata Gratis</label>
+                        <input
+                        type="number"
+                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all font-medium text-slate-900"
+                        value={settings.free_max_words}
+                        onChange={(e) => setSettings({...settings, free_max_words: Number(e.target.value)})}
+                        />
+                    </div>
+                </div>
+            </div>
+
+            <div className="border-t border-slate-100" />
+
+            {/* Section 3: Engine Parameters */}
+            <div>
+                 <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                     <Server size={20} className="text-amber-500" /> Engine Parameter
+                 </h3>
+                 
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label className="block text-sm font-bold text-slate-700 mb-2">LSH Sensitivity Threshold</label>
+                        <input
+                            type="number"
+                            step="0.1"
+                            min="0"
+                            max="1"
+                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all font-medium text-slate-900"
+                            value={settings.lsh_threshold}
+                            onChange={(e) => setSettings({...settings, lsh_threshold: Number(e.target.value)})}
+                        />
+                        <p className="text-xs text-slate-400 mt-2 font-medium">Nilai lebih rendah (0.1 - 0.4) = deteksi lebih sensitif/ketat.</p>
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-bold text-slate-700 mb-2">Shingle Size (N-Grams)</label>
+                        <input
+                            type="number"
+                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all font-medium text-slate-900"
+                            value={settings.shingle_size}
+                            onChange={(e) => setSettings({...settings, shingle_size: Number(e.target.value)})}
+                        />
+                        <p className="text-xs text-slate-400 mt-2 font-medium">Ukuran potongan kata untuk analisis.</p>
+                    </div>
+                 </div>
+
+                 <div className="mt-6 p-5 rounded-2xl bg-gradient-to-br from-indigo-50 to-blue-50 border border-indigo-100 flex items-start gap-4">
+                    <div className="p-2 bg-indigo-100 rounded-lg text-indigo-600">
+                        <Sliders size={20} />
+                    </div>
+                    <div>
+                        <h4 className="font-bold text-indigo-900 mb-1">Mode Deteksi AI: Ultra-Maksimal</h4>
+                        <p className="text-sm text-indigo-700 leading-relaxed">
+                            Sistem menggunakan gabungan <strong>14 indikator statistik</strong> + <strong>LLM Multi-Model Ensemble (GPT-4 + Claude 3 + Gemini)</strong> untuk akurasi tertinggi. Mode ini dikunci oleh sistem untuk menjamin kualitas hasil.
+                        </p>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Cek Gratis/Hari (Anonymous)</label>
-            <input
-              type="number"
-              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:border-blue-500 outline-none"
-              value={settings.free_daily_checks}
-              onChange={(e) => setSettings({...settings, free_daily_checks: Number(e.target.value)})}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Maks Kata Gratis</label>
-            <input
-              type="number"
-              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:border-blue-500 outline-none"
-              value={settings.free_max_words}
-              onChange={(e) => setSettings({...settings, free_max_words: Number(e.target.value)})}
-            />
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">LSH Threshold</label>
-          <input
-            type="number"
-            step="0.1"
-            min="0"
-            max="1"
-            className="w-full max-w-md px-4 py-2.5 border border-gray-200 rounded-lg focus:border-blue-500 outline-none"
-            value={settings.lsh_threshold}
-            onChange={(e) => setSettings({...settings, lsh_threshold: Number(e.target.value)})}
-          />
-          <p className="text-sm text-gray-500 mt-1">Nilai lebih rendah = deteksi lebih sensitif</p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Shingle Size</label>
-            <input
-              type="number"
-              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:border-blue-500 outline-none"
-              value={settings.shingle_size}
-              onChange={(e) => setSettings({...settings, shingle_size: Number(e.target.value)})}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Max Sources Display</label>
-            <input
-              type="number"
-              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:border-blue-500 outline-none"
-              value={settings.max_sources_display}
-              onChange={(e) => setSettings({...settings, max_sources_display: Number(e.target.value)})}
-            />
-          </div>
-        </div>
-
-        <div className="p-4 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100">
-          <h3 className="text-sm font-bold text-blue-800 mb-2">🚀 Mode Deteksi AI: Ultra-Maksimal</h3>
-          <p className="text-sm text-blue-700">
-            Sistem menggunakan gabungan <strong>14 indikator statistik</strong> + <strong>LLM Multi-Model Ensemble</strong> untuk akurasi tertinggi. Mode ini permanen dan tidak dapat diubah untuk menjamin hasil terbaik.
-          </p>
-        </div>
-
-        <div className="pt-4 border-t border-gray-100">
+        <div className="p-6 bg-slate-50 border-t border-slate-100 flex justify-end">
           <button
             onClick={handleSave}
             disabled={saving}
-            className="flex items-center gap-2 px-6 py-2.5 bg-blue-500 text-white rounded-lg font-medium hover:bg-blue-600 disabled:bg-gray-300"
+            className="flex items-center gap-2 px-8 py-4 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed shadow-lg shadow-indigo-600/20 hover:shadow-indigo-600/30 hover:-translate-y-1 transition-all"
           >
             {saving ? (
               <>
-                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                 Menyimpan...
               </>
             ) : (
               <>
-                <Save size={18} /> Simpan Pengaturan
+                <Save size={20} /> Simpan Pengaturan
               </>
             )}
           </button>
